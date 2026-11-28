@@ -121,8 +121,8 @@ func _build() -> void:
 
 	_art = TextureRect.new()
 	_art.position = Vector2(12, 40)
-	_art.size = Vector2(176, 130)
 	_art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_art.size = Vector2(176, 130)
 	_art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	_art.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_art)

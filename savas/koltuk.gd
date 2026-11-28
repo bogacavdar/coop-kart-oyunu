@@ -56,8 +56,8 @@ func _init(p_no: int, p_renk: Color, p_yatay: bool) -> void:
 
 	_ikon = TextureRect.new()
 	_ikon.position = Vector2(13, 13)
-	_ikon.size = Vector2(PORTRE - 26, PORTRE - 26)
 	_ikon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_ikon.size = Vector2(PORTRE - 26, PORTRE - 26)
 	_ikon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_ikon.self_modulate = renk.lightened(0.45)
 	_ikon.mouse_filter = Control.MOUSE_FILTER_IGNORE
