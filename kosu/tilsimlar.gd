@@ -60,12 +60,17 @@ static func serit(idler: Array, boyut: float = 38.0) -> HBoxContainer:
 	for id in idler:
 		var kutu := Panel.new()
 		kutu.custom_minimum_size = Vector2(boyut, boyut)
+		kutu.clip_contents = true
 		kutu.add_theme_stylebox_override("panel", Arayuz.kutu_stili(Color(0.12, 0.08, 0.04, 0.9), Arayuz.ALTIN, 2, int(boyut / 2)))
 		var t := TextureRect.new()
 		t.texture = ikon(id)
-		t.position = Vector2(6, 6)
 		t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		t.size = Vector2(boyut - 12, boyut - 12)
+		# Kutuya sabitle: boyut ne olursa olsun kenarlardan 6 piksel içeride kalır
+		t.set_anchors_preset(Control.PRESET_FULL_RECT)
+		t.offset_left = 6
+		t.offset_top = 6
+		t.offset_right = -6
+		t.offset_bottom = -6
 		t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		t.self_modulate = Color("#ffd98a")
 		t.mouse_filter = Control.MOUSE_FILTER_IGNORE
