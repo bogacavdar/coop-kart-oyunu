@@ -26,8 +26,8 @@ func _ready() -> void:
 
 	_metin = Arayuz.etiket(self, 19, _olay["metin"], Color("#e8e0f8"))
 	_metin.position = Vector2(240, 175)
-	_metin.size = Vector2(800, 90)
 	_metin.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_metin.size = Vector2(800, 90)
 
 	_secenek_kutusu = VBoxContainer.new()
 	_secenek_kutusu.position = Vector2(340, 300)

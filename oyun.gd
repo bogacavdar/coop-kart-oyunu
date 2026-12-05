@@ -95,8 +95,8 @@ func _sinif_secimi_goster() -> void:
 		"Sınıfını seç. Diğer üç sınıfı bot takım arkadaşların oynayacak. Kızıl Ejder'i yenin, sonra mezarlara inip Lich Kral'ı durdurun.",
 		Color("#d8d0f0"))
 	a.position = Vector2(140, 180)
-	a.size = Vector2(1000, 50)
 	a.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	a.size = Vector2(1000, 50)
 
 	var aciklamalar := {
 		CardData.Sinif.TANK: "Düşmanın saldırılarını üstüne çeker, takımı kalkanıyla korur.",
@@ -172,8 +172,8 @@ func _kredileri_goster() -> void:
 	var metin := FileAccess.get_file_as_string("res://KREDILER.txt")
 	var l := Arayuz.etiket(perde, 16, metin, Color("#e0d8f0"))
 	l.position = Vector2(190, 160)
-	l.size = Vector2(900, 400)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.size = Vector2(900, 400)
 	var kapat := Arayuz.buton("Kapat", Vector2(180, 48))
 	kapat.position = Vector2(550, 600)
 	kapat.pressed.connect(perde.queue_free)

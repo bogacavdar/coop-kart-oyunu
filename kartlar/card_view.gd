@@ -163,8 +163,8 @@ func _build() -> void:
 func _make_label(pos: Vector2, label_size: Vector2, font_size: int) -> Label:
 	var label := Label.new()
 	label.position = pos
-	label.size = label_size
 	label.clip_text = true
+	label.size = label_size
 	label.add_theme_font_size_override("font_size", font_size)
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(label)
