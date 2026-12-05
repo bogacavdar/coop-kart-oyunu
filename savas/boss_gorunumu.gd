@@ -57,7 +57,25 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 
+## Saldırı hedefi seçilirken ayağının altında kırmızı halka
+var _hedef := false
+
+
+func hedeflenebilir(acik: bool) -> void:
+	if _hedef != acik:
+		_hedef = acik
+		queue_redraw()
+
+
 func _draw() -> void:
+	if _hedef:
+		var halka := PackedVector2Array()
+		for i in 49:
+			var a := TAU * i / 48.0
+			halka.append(BOYUT / 2.0 + Vector2(0, 92) + Vector2(cos(a) * 110, sin(a) * 26))
+		var renk := Color("#ff5a4a")
+		renk.a = 0.55 + 0.35 * _nabiz
+		draw_polyline(halka, renk, 4.0, true)
 	# Arkadaki renkli hale
 	for i in 8:
 		var hale := goz_renk

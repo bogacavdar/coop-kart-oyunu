@@ -88,6 +88,9 @@ func _arayuzu_kur() -> void:
 	boss_alani.size = Vector2(300, 200)
 	add_child(boss_alani)
 	Ipucu.baglan(boss_alani, _boss_ipucu)
+	boss_alani.gui_input.connect(func(e: InputEvent):
+		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+			_on_dusman_tiklandi(-1))
 
 	_boss_ad = _etiket_at(Rect2(440, 386, 400, 30), 24)
 	_boss_ad.add_theme_color_override("font_color", Color("#e8c27a"))
@@ -296,25 +299,45 @@ func _hepsini_guncelle() -> void:
 	_niyet_kutu.visible = not motor.bitti
 	_tur_label.text = "Tur %d" % motor.tur
 	for o in motor.oyuncular:
-		_koltuklar[o.no].guncelle(o, o.no == insan, hedef_bekleyen != null, _plan_metni(o))
+		_koltuklar[o.no].guncelle(o, o.no == insan, hedef_bekleyen != null and hedef_bekleyen.hedef == CardData.Hedef.MUTTEFIK, _plan_metni(o))
 	_el_guncelle()
 	_bilgi_guncelle()
 	_hedef_bandi_guncelle()
 	_buton.disabled = oynatiliyor or motor.bitti
 
 
-## En öndeki yardakçının üstünde "SİPER" yazar
+## Düşman hedefi seçilirken bossu ve yardakçıları parlatır
 func _on_guncelle() -> void:
-	var on_no := motor.yardakcilar[0].no if not motor.yardakcilar.is_empty() else -1
+	var seciliyor := _dusman_seciliyor()
 	for no in _yardakci_gorunumleri:
 		var g: YardakciGorunumu = _yardakci_gorunumleri[no]
 		if is_instance_valid(g):
-			g.on_mu(no == on_no)
+			g.hedeflenebilir(seciliyor)
+	if _boss and _boss.has_method("hedeflenebilir"):
+		_boss.hedeflenebilir(seciliyor)
+
+
+func _dusman_seciliyor() -> bool:
+	return hedef_bekleyen != null and hedef_bekleyen.hedef != CardData.Hedef.MUTTEFIK and not oynatiliyor
+
+
+## Bossa (-1) ya da bir yardakçıya tıklandı
+func _on_dusman_tiklandi(no: int) -> void:
+	if oynatiliyor or motor.bitti or not _dusman_seciliyor():
+		return
+	if motor.kart_sec(insan, hedef_bekleyen, -1, no):
+		Ses.cal(self, "sec", -4.0, 0.9)
+		hedef_bekleyen = null
+	_hepsini_guncelle()
 
 
 func _hedef_bandi_guncelle() -> void:
 	_hedef_bandi.visible = hedef_bekleyen != null and not oynatiliyor
 	if not _hedef_bandi.visible:
+		return
+	if _dusman_seciliyor():
+		_hedef_yazisi.text = "%s: kime saldıracaksın?\nBossa ya da bir yardakçıya tıkla  (iptal: sağ tık)" % hedef_bekleyen.kart_adi
+		_on_guncelle()
 		return
 	var ne := "can"
 	match hedef_bekleyen.etki:
@@ -333,6 +356,11 @@ func _plan_metni(o: Oyuncu) -> String:
 		var metin: String = (s["kart"] as CardData).kart_adi
 		if s["hedef"] >= 0:
 			metin += " -> " + motor.oyuncular[s["hedef"]].ad
+		var dn: int = s.get("dusman", -1)
+		if dn >= 0:
+			var y := motor.yardakci_bul(dn)
+			if y:
+				metin += " -> " + y.ad
 		parcalar.append(metin)
 	return ("Seçim: " if o.no == insan else "Plan: ") + ", ".join(parcalar)
 
@@ -400,7 +428,7 @@ func _on_kart_tiklandi(v: CardView) -> void:
 		_bilgi.text = "Yeterli mana yok (%d gerekli, %d kaldı)." % [kart.mana, o.kalan_mana()]
 		return
 	Ses.cal(self, "sec")
-	if kart.hedef == CardData.Hedef.MUTTEFIK:
+	if kart.hedef == CardData.Hedef.MUTTEFIK or (kart.dusman_hedefli() and not motor.yardakcilar.is_empty()):
 		hedef_bekleyen = kart
 		_hepsini_guncelle()
 		return
@@ -524,6 +552,7 @@ func _olay_oynat(olay: Dictionary) -> void:
 				if y.no == olay["no"]:
 					hasar = y.hasar
 			var g := YardakciGorunumu.new(olay["no"], olay["ad"], olay["can"], olay["max_can"], olay["gorunum"], hasar)
+			g.tiklandi.connect(_on_dusman_tiklandi)
 			add_child(g)
 			move_child(g, _boss.get_index() + 1)
 			g.merkeze_yerlestir(YARDAKCI_YERLERI[yer])

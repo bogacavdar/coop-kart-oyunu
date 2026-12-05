@@ -18,15 +18,52 @@ static func planla(motor: SavasMotoru, o: Oyuncu) -> void:
 			if o.secili_mi(kart) or kart.mana > kalan:
 				continue
 			var sonuc := _degerlendir(motor, o, kart)
-			var puan: float = (float(sonuc[0]) + _ek_puan(motor, o, kart)) / (kart.mana + 1.0)
+			var bonus := 0.0
+			if kart.dusman_hedefli() and _dusman_sec(motor, o, kart) >= 0:
+				# Bir yardakçıyı öldürmek onun gelecek vuruşlarını da keser
+				bonus = 8.0
+			var puan: float = (float(sonuc[0]) + _ek_puan(motor, o, kart) + bonus) / (kart.mana + 1.0)
 			if puan > en_iyi_puan:
 				en_iyi_puan = puan
 				en_iyi = kart
 				en_iyi_hedef = sonuc[1]
 		if en_iyi == null or en_iyi_puan <= 0.0:
 			return
-		if not motor.kart_sec(o.no, en_iyi, en_iyi_hedef):
+		if not motor.kart_sec(o.no, en_iyi, en_iyi_hedef, _dusman_sec(motor, o, en_iyi)):
 			return
+
+
+## Tek hedefli saldırının hedefi: bu vuruşla (takımın diğer planlarıyla birlikte) ölecek
+## en tehlikeli yardakçı; yoksa boss (-1).
+static func _dusman_sec(motor: SavasMotoru, o: Oyuncu, kart: CardData) -> int:
+	if not kart.dusman_hedefli() or motor.yardakcilar.is_empty():
+		return -1
+	var hasar := (kart.deger + o.guc + motor.boss.isaret) * maxi(1, kart.tekrar)
+	match kart.etki:
+		CardData.Etki.ZIRH_HASARI:
+			hasar = _beklenen_zirh(motor, o) + kart.deger + o.guc + motor.boss.isaret
+		CardData.Etki.HASAR, CardData.Etki.INFAZ, CardData.Etki.KALKAN_KIR:
+			pass
+		_:
+			hasar = kart.ek_deger
+	# Takımın bu tur zaten planladığı vuruşlar
+	var planli := {}
+	for d in motor.oyuncular:
+		for s in d.secimler:
+			var dn: int = s.get("dusman", -1)
+			if dn >= 0:
+				var k: CardData = s["kart"]
+				planli[dn] = planli.get(dn, 0) + (k.deger + d.guc) * maxi(1, k.tekrar)
+	var en_iyi := -1
+	var en_iyi_tehlike := -1
+	for y in motor.yardakcilar:
+		var kalan: int = y.can - planli.get(y.no, 0)
+		if kalan <= 0:
+			continue
+		if hasar >= kalan and y.hasar > en_iyi_tehlike:
+			en_iyi = y.no
+			en_iyi_tehlike = y.hasar
+	return en_iyi
 
 
 ## [puan, hedef_oyuncu] döndürür

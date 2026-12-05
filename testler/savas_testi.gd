@@ -236,15 +236,15 @@ func _kart(havuz: Dictionary, id: StringName) -> CardData:
 	return null
 
 
-func _oynat(m: SavasMotoru, no: int, kart: CardData, hedef := -1) -> void:
+func _oynat(m: SavasMotoru, no: int, kart: CardData, hedef := -1, dusman := -1) -> void:
 	var o := m.oyuncular[no]
 	o.el.append(kart)
 	o.mana = 10
-	if not m.kart_sec(no, kart, hedef):
+	if not m.kart_sec(no, kart, hedef, dusman):
 		push_error("TEST HATASI: %s seçilemedi" % kart.kart_adi)
 
 
-## Yardakçı çağırma, siper kuralı, alan hasarı, diken, diriltme
+## Yardakçı çağırma, hedef seçimi, alan hasarı, diken, diriltme
 func _yardakci_testi(havuz: Dictionary) -> void:
 	var m := SavasMotoru.new(SavasMotoru.hizli_kurulum(havuz, "goblin_cetesi"))
 	m.boss.niyet = {"tur": "cagir", "yardakci": "goblin", "adet": 2, "metin": "test"}
@@ -252,14 +252,22 @@ func _yardakci_testi(havuz: Dictionary) -> void:
 	if m.yardakcilar.size() != 2:
 		push_error("TEST HATASI: yardakçı çağrılmadı (%d)" % m.yardakcilar.size())
 		return
-	# Tek hedefli vuruş öndeki yardakçıya gider
+	# Hedef seçimi: ikinci yardakçıyı seçilen vuruş ona gider, boss ve ilki etkilenmez;
+	# hedef seçilmeyen vuruş bossa gider
 	var boss_can := m.boss.can
-	var on_can := m.yardakcilar[0].can
+	var ilk_can := m.yardakcilar[0].can
+	var ikinci := m.yardakcilar[1]
+	var ikinci_can := ikinci.can
+	m.boss.niyet = {"tur": "guc", "miktar": 0, "metin": "test"}
+	_oynat(m, 2, _kart(havuz, &"hasarci_ates_oku"), -1, ikinci.no)
+	m.turu_coz()
+	if m.boss.can != boss_can or m.yardakcilar[0].can != ilk_can or ikinci.can >= ikinci_can:
+		push_error("TEST HATASI: seçilen hedefe vurulmadı (boss %d->%d)" % [boss_can, m.boss.can])
 	m.boss.niyet = {"tur": "guc", "miktar": 0, "metin": "test"}
 	_oynat(m, 2, _kart(havuz, &"hasarci_ates_oku"))
 	m.turu_coz()
-	if m.boss.can != boss_can or m.yardakcilar[0].can >= on_can:
-		push_error("TEST HATASI: siper kuralı çalışmadı (boss %d->%d)" % [boss_can, m.boss.can])
+	if m.boss.can >= boss_can:
+		push_error("TEST HATASI: hedefsiz vuruş bossa gitmedi")
 	# Alan hasarı hepsine vurur
 	var canlar := m.yardakcilar.map(func(y): return y.can)
 	boss_can = m.boss.can
@@ -286,4 +294,4 @@ func _yardakci_testi(havuz: Dictionary) -> void:
 	m2.turu_coz()
 	if not m2.oyuncular[3].hayatta():
 		push_error("TEST HATASI: diriltme çalışmadı")
-	print("TEST: yardakçılar (çağırma, siper, alan hasarı), diken ve diriltme çalışıyor")
+	print("TEST: yardakçılar (çağırma, hedef seçimi, alan hasarı), diken ve diriltme çalışıyor")

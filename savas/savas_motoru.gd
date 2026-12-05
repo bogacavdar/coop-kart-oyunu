@@ -14,9 +14,11 @@ const MAKS_YARDAKCI := 3
 
 var oyuncular: Array[Oyuncu] = []
 var boss: Boss
-## Bossun çağırdığı küçük düşmanlar; [0] en öndeki (tek hedefli vuruşları o karşılar)
+## Bossun çağırdığı küçük düşmanlar (tek hedefli saldırılar seçilirse onlara gider)
 var yardakcilar: Array[Yardakci] = []
 var _yardakci_sayac := 0
+## Şu an işlenen kartın seçilmiş düşman hedefi (-1: boss, yoksa yardakçı no)
+var _aktif_dusman := -1
 var tur := 1
 var bitti := false
 ## Bu tur boss'un tekil saldırılarını üstüne çeken oyuncu (-1 = yok)
@@ -108,7 +110,8 @@ static func hizli_kurulum(havuz: Dictionary, dusman: String = Dusmanlar.BOSS) ->
 
 # --- Oyuncu girdileri ------------------------------------------------------
 
-func kart_sec(oyuncu_no: int, kart: CardData, hedef_oyuncu: int = -1) -> bool:
+## dusman: tek hedefli saldırılar için -1 (boss) ya da bir yardakçının numarası
+func kart_sec(oyuncu_no: int, kart: CardData, hedef_oyuncu: int = -1, dusman: int = -1) -> bool:
 	if bitti:
 		return false
 	var o := oyuncular[oyuncu_no]
@@ -123,7 +126,9 @@ func kart_sec(oyuncu_no: int, kart: CardData, hedef_oyuncu: int = -1) -> bool:
 			return false
 	else:
 		hedef_oyuncu = -1
-	o.secimler.append({"kart": kart, "hedef": hedef_oyuncu})
+	if not kart.dusman_hedefli() or yardakci_bul(dusman) == null:
+		dusman = -1
+	o.secimler.append({"kart": kart, "hedef": hedef_oyuncu, "dusman": dusman})
 	return true
 
 
@@ -164,7 +169,8 @@ func turu_coz() -> Array[Dictionary]:
 			continue
 		for i in o.secimler.size():
 			var s := o.secimler[i]
-			hamleler.append({"oyuncu": o.no, "kart": s["kart"], "hedef_oyuncu": s["hedef"], "sira": i})
+			hamleler.append({"oyuncu": o.no, "kart": s["kart"], "hedef_oyuncu": s["hedef"],
+				"dusman": s.get("dusman", -1), "sira": i})
 
 	for h in TurnResolver.sirala(hamleler):
 		_kart_uygula(h, olaylar)
@@ -212,6 +218,7 @@ func turu_coz() -> Array[Dictionary]:
 func _kart_uygula(h: Dictionary, olaylar: Array[Dictionary]) -> void:
 	var o: Oyuncu = oyuncular[h["oyuncu"]]
 	var kart: CardData = h["kart"]
+	_aktif_dusman = h.get("dusman", -1)
 	olaylar.append({
 		"tip": "kart", "oyuncu": o.no, "kart": kart, "kart_adi": kart.kart_adi,
 		"metin": "%s: %s" % [o.ad, kart.kart_adi],
@@ -231,9 +238,10 @@ func _kart_uygula(h: Dictionary, olaylar: Array[Dictionary]) -> void:
 			var miktar := kart.deger + o.guc + boss.isaret
 			var on_can := boss.can
 			var on_max := boss.max_can
-			if not yardakcilar.is_empty():
-				on_can = yardakcilar[0].can
-				on_max = yardakcilar[0].max_can
+			var hedef_y := yardakci_bul(_aktif_dusman)
+			if hedef_y:
+				on_can = hedef_y.can
+				on_max = hedef_y.max_can
 			if on_can * 10 <= on_max * 3:
 				miktar *= 3
 				_boss_durum_olayi(olaylar, "İnfaz! Üç kat hasar")
@@ -394,13 +402,20 @@ func _zehir_isle(olaylar: Array[Dictionary]) -> void:
 		"durum": boss.durum_metni(), "metin": "Zehir %s'e %d hasar verdi" % [boss.ad, miktar]})
 
 
-## Tek hedefli vuruş: yardakçı varsa en öndekine, yoksa bossa gider.
-## Yardakçıyı öldüren fazla hasar boşa gider.
+func yardakci_bul(no: int) -> Yardakci:
+	for y in yardakcilar:
+		if y.no == no and y.hayatta():
+			return y
+	return null
+
+
+## Tek hedefli vuruş: seçilen yardakçıya; seçilmediyse ya da o öldüyse bossa gider.
 func _dusmana_vur(miktar: int, olaylar: Array[Dictionary]) -> void:
-	if yardakcilar.is_empty():
-		_bossa_vur(miktar, olaylar)
+	var y := yardakci_bul(_aktif_dusman)
+	if y:
+		_yardakciya_vur(y, miktar, olaylar)
 	else:
-		_yardakciya_vur(yardakcilar[0], miktar, olaylar)
+		_bossa_vur(miktar, olaylar)
 
 
 ## Alan vuruşu: bütün yardakçılara ve bossa

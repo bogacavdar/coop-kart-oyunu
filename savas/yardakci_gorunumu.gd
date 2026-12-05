@@ -1,5 +1,7 @@
 class_name YardakciGorunumu
 extends Control
+
+signal tiklandi(no: int)
 ## Bossun yanındaki küçük düşman: 3D model, can çubuğu ve adı.
 
 const BOYUT := Vector2(160, 190)
@@ -31,7 +33,7 @@ func _init(p_no: int, p_ad: String, can: int, max_can: int, gorunum: Dictionary,
 		add_child(model)
 
 	_on_isareti = Label.new()
-	_on_isareti.text = "SİPER"
+	_on_isareti.text = "HEDEF"
 	_on_isareti.position = Vector2(0, 0)
 	_on_isareti.size = Vector2(BOYUT.x, 18)
 	_on_isareti.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -74,7 +76,7 @@ func _init(p_no: int, p_ad: String, can: int, max_can: int, gorunum: Dictionary,
 
 func ipucu_metni() -> String:
 	return ("[b]%s[/b]  ·  Yardakçı  ·  Can %d/%d\n" % [ad, int(_bar.value), int(_bar.max_value)]) \
-		+ "Yaşadığı sürece bossun önünde siper olur: tek hedefli vuruşlar önce en öndeki yardakçıya gider, fazlası boşa gider. " \
+		+ "Tek hedefli bir saldırı seçtiğinde, ona mı bossa mı vuracağını sen seçersin: üstüne tıkla. " \
 		+ "Bütün düşmanlara vuran (alan) kartlar hepsine birden işler.\n" \
 		+ "Her tur rastgele birine %d hasar vurur (Meydan Okuma onu da üstüne çeker)." % hasar
 
@@ -101,8 +103,27 @@ func guncelle(can: int, max_can: int) -> void:
 
 
 func _yazi_guncelle() -> void:
-	_yazi.text = ("SİPER · " if _on else "") + "%s  %d/%d" % [ad, _can, _max_can]
-	_yazi.add_theme_color_override("font_color", Color("#ffb347") if _on else Color("#f0d9a8"))
+	_yazi.text = "%s  %d/%d" % [ad, _can, _max_can]
+	_yazi.add_theme_color_override("font_color", Color("#ff6a5a") if _on else Color("#f0d9a8"))
+
+
+func _gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		tiklandi.emit(no)
+		accept_event()
+
+
+## Hedef seçilirken nabız gibi parlar
+var _parlama: Tween
+func hedeflenebilir(acik: bool) -> void:
+	if _parlama:
+		_parlama.kill()
+		_parlama = null
+	modulate = Color.WHITE
+	if acik:
+		_parlama = create_tween().set_loops()
+		_parlama.tween_property(self, "modulate", Color(1.5, 1.15, 0.9), 0.45)
+		_parlama.tween_property(self, "modulate", Color.WHITE, 0.45)
 
 
 func belir() -> void:

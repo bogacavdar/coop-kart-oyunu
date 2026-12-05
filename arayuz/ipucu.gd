@@ -15,11 +15,11 @@ const SOZLUK := {
 	"mana": "[color=#8fc1ff]Mana[/color]: Kart oynamak için harcanır. Her tur 1 artar (en fazla 6). Harcanmayan mana sonraki tura kalmaz.",
 	"zehir": "[color=#8be06a]Zehir[/color]: Kalıcıdır. Her tur sonunda düşman zehir kadar hasar alır (kalkanı deler), sonra zehir 1 azalır. Üst üste yüklenir.",
 	"sonraki_mana": "[color=#8fc1ff]Gelecek tur mana[/color]: Bir sonraki tur manana eklenir; 6 sınırını da aşabilir.",
-	"yardakci": "[color=#ffb347]Yardakçı[/color]: Bossun çağırdığı küçük düşman. Önde siper olur: tek hedefli vuruşlar önce ona gider, fazlası boşa gider. Her tur birine vurur.",
+	"yardakci": "[color=#ffb347]Yardakçı[/color]: Bossun çağırdığı küçük düşman. Her tur birine vurur. Tek hedefli saldırı kartı seçince bossa mı ona mı vuracağını tıklayarak sen seçersin.",
 	"alan": "[color=#ff8a5a]Alan hasarı[/color]: Bütün yardakçılara ve bossa ayrı ayrı vurur. Yardakçı sürüsüne karşı en iyi silah.",
 	"oyuncu_guc": "[color=#ffb347]Güç (senin)[/color]: Savaş bitene kadar oynadığın her vuruşa eklenir.",
 	"diken": "[color=#ffb347]Diken[/color]: Bu tur sana vuran her düşman (boss ya da yardakçı) diken kadar hasar alır.",
-	"tekrar": "[color=#ff8a5a]Çoklu vuruş[/color]: Her vuruş işaretten ayrı ayrı faydalanır; öndeki yardakçı ölürse kalan vuruşlar sıradakine gider.",
+	"tekrar": "[color=#ff8a5a]Çoklu vuruş[/color]: Her vuruş işaretten ayrı ayrı faydalanır; hedef ölürse kalan vuruşlar bossa gider.",
 	"kart": "[color=#8fc1ff]Kart çekme[/color]: Gelecek tur elin o kadar fazla kartla dolar (en fazla 7).",
 	"sira": "[color=#e8c27a]Tur sırası[/color]: Önce Koruma, sonra Kontrol, sonra Saldırı, en son İyileştirme kartları işlenir. Ardından düşman hamlesini yapar.",
 }

@@ -70,6 +70,13 @@ func resim() -> Texture2D:
 	return null
 
 
+## Tek bir düşmana vuran kart mı? (Yardakçı varken oyuncu hedefi seçer)
+func dusman_hedefli() -> bool:
+	if ek_etki == EkEtki.BOSSA_HASAR:
+		return true
+	return hedef == Hedef.BOSS and etki in [Etki.HASAR, Etki.INFAZ, Etki.ZIRH_HASARI, Etki.KALKAN_KIR]
+
+
 func aciklama_metni() -> String:
 	var metin := aciklama.format({"deger": deger, "ek": ek_deger, "tekrar": tekrar})
 	return metin + (" Savaşta bir kez." if tek_kullanim else "")
