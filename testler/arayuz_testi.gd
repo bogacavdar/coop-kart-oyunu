@@ -16,7 +16,29 @@ func _initialize() -> void:
 	root.add_child(oyun)
 
 
+var _gizem_turu := 0
+var _gizem: Control
+
+
+## Gizem ekranını farklı olaylarla açıp taşan yazı arar (normal akış oraya uğramayabilir)
+func _gizem_kontrolu() -> bool:
+	if _gizem and is_instance_valid(_gizem):
+		_tasan_yazilari_bul(_gizem)
+		_gizem.queue_free()
+		_gizem = null
+		_gizem_turu += 1
+		return _gizem_turu < 12
+	var kosu := Kosu.new(oyun.havuz, CardData.Sinif.HASARCI, 0, [])
+	_gizem = GizemEkrani.new(kosu)
+	root.add_child(_gizem)
+	return true
+
+
 func _process(delta: float) -> bool:
+	if _gizem_turu < 12 and oyun.havuz:
+		if _gizem_kontrolu():
+			return false
+		print("TEST: gizem ekranı 12 kez açıldı, taşma kontrolü yapıldı")
 	sure += delta / Engine.time_scale
 	bekleme -= delta
 	if oyun.sonuc_ekraninda or sure > 100.0:

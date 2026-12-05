@@ -24,18 +24,17 @@ func _ready() -> void:
 	b.position = Vector2(0, 100)
 	b.size = Vector2(1280, 50)
 
-	_metin = Arayuz.etiket(self, 19, _olay["metin"], Color("#e8e0f8"))
-	_metin.position = Vector2(240, 175)
-	_metin.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_metin.size = Vector2(800, 90)
+	_metin = Arayuz.kayan_etiket(self, 19, _olay["metin"], Vector2(240, 175), Vector2(800, 90), Color("#e8e0f8"))
 
 	_secenek_kutusu = VBoxContainer.new()
 	_secenek_kutusu.position = Vector2(340, 300)
 	_secenek_kutusu.add_theme_constant_override("separation", 16)
 	add_child(_secenek_kutusu)
 	for s in _olay["secenekler"]:
-		var btn := Arayuz.buton(s["metin"], Vector2(600, 64), Color("#2a1f45"), Color("#9a5bd1"), 16)
+		# Metin en son: önce konursa uzun seçenek düğmeyi genişletir
+		var btn := Arayuz.buton("", Vector2(600, 64), Color("#2a1f45"), Color("#9a5bd1"), 16)
 		btn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		btn.text = s["metin"]
 		btn.pressed.connect(_secildi.bind(s))
 		_secenek_kutusu.add_child(btn)
 

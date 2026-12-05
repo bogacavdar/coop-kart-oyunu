@@ -95,12 +95,9 @@ func _sinif_secimi_goster() -> void:
 	var b := Arayuz.etiket(ekran, 48, "Ejderin İni", Arayuz.ALTIN)
 	b.position = Vector2(0, 110)
 	b.size = Vector2(1280, 60)
-	var a := Arayuz.etiket(ekran, 18,
+	var a := Arayuz.kayan_etiket(ekran, 18,
 		"Sınıfını seç. Diğer üç sınıfı bot takım arkadaşların oynayacak. Kızıl Ejder'i yenin, sonra mezarlara inip Lich Kral'ı durdurun.",
-		Color("#d8d0f0"))
-	a.position = Vector2(140, 180)
-	a.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	a.size = Vector2(1000, 50)
+		Vector2(140, 180), Vector2(1000, 50), Color("#d8d0f0"))
 
 	var aciklamalar := {
 		CardData.Sinif.TANK: "Düşmanın saldırılarını üstüne çeker, takımı kalkanıyla korur.",
@@ -174,10 +171,7 @@ func _kredileri_goster() -> void:
 	b.position = Vector2(0, 90)
 	b.size = Vector2(1280, 44)
 	var metin := FileAccess.get_file_as_string("res://KREDILER.txt")
-	var l := Arayuz.etiket(perde, 16, metin, Color("#e0d8f0"))
-	l.position = Vector2(190, 160)
-	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.size = Vector2(900, 400)
+	var l := Arayuz.kayan_etiket(perde, 16, metin, Vector2(190, 160), Vector2(900, 400), Color("#e0d8f0"))
 	var kapat := Arayuz.buton("Kapat", Vector2(180, 48))
 	kapat.position = Vector2(550, 600)
 	kapat.pressed.connect(perde.queue_free)

@@ -57,6 +57,19 @@ static func etiket(ebeveyn: Node, boyut: int, metin: String = "", renk: Color = 
 	return l
 
 
+## Satır kaydıran, ortalı yazı. Metin en son konur: önce konursa Godot kutuyu
+## metnin tek satırlık boyuna şişirir ve yazı sağa kayar.
+static func kayan_etiket(ebeveyn: Node, boyut: int, metin: String, konum: Vector2, kutu: Vector2,
+		renk: Color = Color.WHITE) -> Label:
+	var l := etiket(ebeveyn, boyut, "", renk)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.position = konum
+	l.size = kutu
+	l.custom_minimum_size = Vector2(kutu.x, 0)
+	l.text = metin
+	return l
+
+
 static func kutu_stili(zemin: Color, kenar: Color, kalinlik: int = 2, yaricap: int = 12) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()
 	s.bg_color = zemin
