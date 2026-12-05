@@ -29,6 +29,10 @@ func _ready() -> void:
 		_ekrani_degistir(s)
 		s.baslat(SavasMotoru.hizli_kurulum(havuz, dusman), CardData.Sinif.HASARCI)
 		return
+	if onizleme == "gizem":
+		kosu = Kosu.new(havuz, CardData.Sinif.HASARCI, 0, kayit.kilitli_idler())
+		_ekrani_degistir(GizemEkrani.new(kosu))
+		return
 	if onizleme.begins_with("yardakci:"):
 		# yardakci:<düşman>  -> boss ilk tur yardakçılarını çağırır, ikinci tur görünür
 		var dusman := onizleme.substr(9)
