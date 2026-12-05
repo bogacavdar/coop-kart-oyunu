@@ -46,8 +46,27 @@ func _tasan_yazilari_bul(dugum: Node) -> void:
 	var metin: String = k.text
 	if metin.strip_edges().is_empty():
 		return
-	if r.position.x < -2.0 or r.end.x > 1282.0:
+	# Yazının gerçekten çizildiği yatay alan (kutu değil)
+	var yazi_tipi := k.get_theme_font("font")
+	var punto := k.get_theme_font_size("font_size")
+	var en := 0.0
+	for satir in metin.split("\n"):
+		en = maxf(en, yazi_tipi.get_string_size(satir, HORIZONTAL_ALIGNMENT_LEFT, -1, punto).x)
+	var kaydirmali: bool = dugum is Label and (dugum as Label).autowrap_mode != TextServer.AUTOWRAP_OFF
+	if kaydirmali:
+		en = minf(en, r.size.x)
+	var hiza := HORIZONTAL_ALIGNMENT_CENTER
+	if dugum is Label:
+		hiza = (dugum as Label).horizontal_alignment
+	var bas := r.position.x + (r.size.x - en) / 2.0
+	if hiza == HORIZONTAL_ALIGNMENT_LEFT:
+		bas = r.position.x
+	elif hiza == HORIZONTAL_ALIGNMENT_RIGHT:
+		bas = r.end.x - en
+	# Satır kaydırmalı bir yazının kutusu ekrandan genişse ayar sırası yanlıştır
+	var sisik := kaydirmali and r.size.x > 1300.0
+	if sisik or bas < -2.0 or bas + en > 1282.0:
 		var anahtar := "%s|%s" % [k.get_path(), metin.left(30)]
 		if not _bildirilen.has(anahtar):
 			_bildirilen[anahtar] = true
-			push_error("TEST HATASI: yazı ekrandan taşıyor (x %d..%d): %s" % [r.position.x, r.end.x, metin.left(60)])
+			push_error("TEST HATASI: yazı ekrandan taşıyor (x %d..%d, kutu %d..%d): %s" % [bas, bas + en, r.position.x, r.end.x, metin.left(60)])
